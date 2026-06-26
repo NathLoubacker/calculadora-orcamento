@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Orçamento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS: ESTILOS DA APLICAÇÃO (Apresentação)
+           ========================================= */
+        :root {
+            --primary: #319795;
+            --primary-hover: #2C7A7B;
+            --success: #38B2AC;
+            --success-bg: #E6FFFA;
+            --danger: #F6AD55;
+            --danger-bg: #FFFAF0;
+            --background: #E2E8F0;
+            --surface: #FFFFFF;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+            --border-color: #CBD5E0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.05), 0 5px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            background-color: var(--surface);
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 440px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.025em;
+        }
+
+        #month-selector {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: var(--surface);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #month-selector:hover { border-color: var(--primary); }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .income-card { background-color: var(--success-bg); border-color: #B2F5EA; }
+        .expense-card { background-color: var(--danger-bg); border-color: #FBD38D; }
+
+        .card h3 {
+            margin: 0 0 4px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background-color: var(--surface);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(49, 151, 149, 0.15);
+        }
+
+        button {
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        button:active { transform: translateY(1px); }
+
+        .income-card button { background-color: var(--success); }
+        .income-card button:hover { background-color: var(--primary-hover); }
+
+        .expense-card button { background-color: var(--danger); }
+        .expense-card button:hover { background-color: #ED8936; }
+
+        .summary {
+            background: #F7FAFC;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .summary-item .label { font-size: 0.95rem; color: var(--text-muted); font-weight: 500; }
+        .summary-item .value { font-size: 1.1rem; font-weight: 600; }
+
+        .success-text { color: var(--success) !important; }
+        .danger-text { color: var(--danger) !important; }
+
+        .summary-item.highlight {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .summary-item.highlight .label { color: var(--text-main); font-weight: 600; }
+        .summary-item.highlight .value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+
+        .history-section h3 { margin: 0 0 16px 0; font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+
+        ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+
+        li {
+            padding: 14px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.1s;
+        }
+
+        li:hover { transform: translateX(2px); }
+
+        .li-income { border-left: 5px solid var(--success); }
+        .li-expense { border-left: 5px solid var(--danger); }
+
+        .item-info { display: flex; justify-content: space-between; flex-grow: 1; align-items: center; }
+        .item-info span { color: var(--text-main); font-weight: 500; }
+        .item-info strong { font-weight: 600; }
+
+        .delete-btn {
+            background: transparent;
+            color: #A0AEC0;
+            box-shadow: none;
+            padding: 6px 8px;
+            margin-left: 12px;
+            border-radius: 6px;
+        }
+
+        .delete-btn:hover { background-color: var(--danger-bg); color: var(--danger); transform: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Meu Orçamento</h2>
+            <input type="month" id="month-selector">
+        </header>
+        
+        <div class="card income-card">
+            <h3>Adicionar Entrada</h3>
+            <input type="text" id="income-name" placeholder="Ex: Salário, PIX, Venda...">
+            <input type="number" id="income-value" placeholder="Valor (R$)">
+            <button id="add-income-btn">Registrar Entrada</button>
+        </div>
+
+        <div class="card expense-card">
+            <h3>Adicionar Gasto</h3>
+            <input type="text" id="expense-name" placeholder="Ex: Fraldas, Supermercado...">
+            <input type="number" id="expense-value" placeholder="Valor (R$)">
+            <button id="add-expense-btn">Registrar Gasto</button>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <span class="label">Total de Entradas</span>
+                <span class="value success-text" id="display-initial">R$ 0.00</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Total de Gastos</span>
+                <span class="value danger-text" id="display-expenses">R$ 0.00</span>
+            </div>
+            <div class="summary-item highlight">
+                <span class="label">Saldo do Mês</span>
+                <span class="value" id="display-balance">R$ 0.00</span>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3>Extrato do Mês</h3>
+            <ul id="history-list"></ul>
+        </div>
+    </div>
+    
+    <script>
+        const inputIncomeName = document.getElementById('income-name');
+        const inputIncomeValue = document.getElementById('income-value');
+        const btnAddIncome = document.getElementById('add-income-btn');
+
+        const inputExpenseName = document.getElementById('expense-name');
+        const inputExpenseValue = document.getElementById('expense-value');
+        const btnAddExpense = document.getElementById('add-expense-btn');
+
+        const displayInitial = document.getElementById('display-initial');
+        const displayExpenses = document.getElementById('display-expenses');
+        const displayBalance = document.getElementById('display-balance');
+        const listHistory = document.getElementById('history-list');
+        const monthSelector = document.getElementById('month-selector');
+
+        let appData = {};
+        let currentMonth = '';
+
+        function init() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            currentMonth = `${year}-${month}`;
+            monthSelector.value = currentMonth;
+
+            loadData();
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('budgetAppDataV2');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            }
+            ensureMonthStructure(currentMonth);
+            updateUI();
+        }
+
+        function ensureMonthStructure(month) {
+            if (!appData[month]) {
+                appData[month] = { incomes: [], expenses: [] };
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('budgetAppDataV2', JSON.stringify(appData));
+        }
+
+        function updateUI() {
+            const monthData = appData[currentMonth];
+            let totalIncome = 0;
+            let totalExpenses = 0;
+            
+            listHistory.innerHTML = '';
+
+            monthData.incomes.forEach((income, index) => {
+                totalIncome += income.value;
+                const li = document.createElement('li');
+                li.className = 'li-income';
+                li.innerHTML = `
+                    <div class="item-info">
+                        <span>▲ ${income.name}</span> 
+                        <strong>+ R$ ${income.value.toFixed(2)}</strong>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTransaction('incomes', ${index})" title="Excluir entrada">✖</button>
+                `;
+                listHistory.appendChild(li);
+            });
+
+            monthData.expenses.forEach((expense, index) => {
+                totalExpenses += expense.value;
+                const li = document.createElement('li');
+                li.className = 'li-expense';
+                li.innerHTML = `
+                    <div class="item-info">
+                        <span>▼ ${expense.name}</span> 
+                        <strong>- R$ ${expense.value.toFixed(2)}</strong>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTransaction('expenses', ${index})" title="Excluir gasto">✖</button>
+                `;
+                listHistory.appendChild(li);
+            });
+
+            const finalBalance = totalIncome - totalExpenses;
+
+            displayInitial.textContent = `R$ ${totalIncome.toFixed(2)}`;
+            displayExpenses.textContent = `R$ ${totalExpenses.toFixed(2)}`;
+            displayBalance.textContent = `R$ ${finalBalance.toFixed(2)}`;
+            
+            if (finalBalance >= 0) {
+                displayBalance.classList.add('success-text');
+                displayBalance.classList.remove('danger-text');
+            } else {
+                displayBalance.classList.add('danger-text');
+                displayBalance.classList.remove('success-text');
+            }
+        }
+
+        function deleteTransaction(type, index) {
+            if (confirm("Tem certeza que deseja excluir este registro?")) {
+                appData[currentMonth][type].splice(index, 1);
+                saveData();
+                updateUI();
+            }
+        }
+
+        function addIncome() {
+            const name = inputIncomeName.value.trim();
+            const value = parseFloat(inputIncomeValue.value);
+
+            if (!name || isNaN(value) || value <= 0) {
+                alert("Insira uma descrição e um valor válido para a entrada.");
+                return;
+            }
+
+            appData[currentMonth].incomes.push({ name: name, value: value });
+            saveData();
+            updateUI();
+
+            inputIncomeName.value = '';
+            inputIncomeValue.value = '';
+        }
+
+        function addExpense() {
+            const name = inputExpenseName.value.trim();
+            const value = parseFloat(inputExpenseValue.value);
+
+            if (!name || isNaN(value) || value <= 0) {
+                alert("Insira uma descrição e um valor válido para o gasto.");
+                return;
+            }
+
+            appData[currentMonth].expenses.push({ name: name, value: value });
+            saveData();
+            updateUI();
+
+            inputExpenseName.value = '';
+            inputExpenseValue.value = '';
+        }
+
+        function changeMonth() {
+            currentMonth = monthSelector.value;
+            ensureMonthStructure(currentMonth);
+            updateUI();
+        }
+
+        btnAddIncome.addEventListener('click', addIncome);
+        btnAddExpense.addEventListener('click', addExpense);
+        monthSelector.addEventListener('change', changeMonth);
+
+        init();
+    </script>
+</body>
+</html>
